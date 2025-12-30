@@ -1,0 +1,58 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<h2>Daftar Laporan Masyarakat</h2>
+<p>Laporan yang masuk dari aplikasi mobile</p>
+
+<table>
+    <tr>
+        <th>Tanggal</th>
+        <th>Pantai</th>
+        <th>Foto</th>
+        <th>Deskripsi</th>
+        <th>Status</th>
+        <th>Aksi</th>
+    </tr>
+
+    {% for r in reports %}
+    <tr>
+        <form method="POST" action="/admin/update/{{ r.id }}">
+            <td>{{ r.created_at.strftime('%d-%m-%Y') }}</td>
+
+            <td><b>{{ r.nama_pantai }}</b></td>
+
+            <td>
+                {% if r.image %}
+                    <img src="{{ url_for('static', filename='uploads/' ~ r.image) }}"
+                         width="80">
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+
+            <td style="max-width:300px;">
+                {{ r.deskripsi }}
+            </td>
+
+            <td>
+                <select name="status">
+                    <option value="Terkirim" {% if r.status=="Terkirim" %}selected{% endif %}>Terkirim</option>
+                    <option value="Dalam Proses" {% if r.status=="Dalam Proses" %}selected{% endif %}>Dalam Proses</option>
+                    <option value="Diteruskan ke Dinas" {% if r.status=="Diteruskan ke Dinas" %}selected{% endif %}>Diteruskan ke Dinas</option>
+                    <option value="Selesai" {% if r.status=="Selesai" %}selected{% endif %}>Selesai</option>
+                </select>
+            </td>
+
+            <td>
+                <button type="submit">Update</button>
+            </td>
+        </form>
+    </tr>
+    {% endfor %}
+</table>
+
+{% if reports|length == 0 %}
+<p>Belum ada laporan dari masyarakat.</p>
+{% endif %}
+
+{% endblock %}
